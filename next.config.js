@@ -21,8 +21,14 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'http',
+        protocol: 'https',
         hostname: 'images.unsplash.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'usd-charonne-b93ce2160fa9.herokuapp.com',
         port: '',
         pathname: '/**',
       },

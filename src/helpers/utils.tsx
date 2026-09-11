@@ -32,10 +32,34 @@ type StrapiPhoto = {
   } | null;
 };
 
-const DEFAULT_TEAM_IMAGE =
+export const DEFAULT_HERO_IMAGE = '/assets/bg-head.jpg';
+export const DEFAULT_TEAM_IMAGE =
   'https://images.unsplash.com/photo-1546519638-68fb1504f6cf?q=80&w=2090&auto=format&fit=crop';
+
+/** Resolve relative Strapi media URLs and reject empty/invalid values. */
+export function resolveMediaUrl(url?: string | null, fallback?: string): string {
+  const value = typeof url === 'string' ? url.trim() : '';
+  if (!value || value === 'undefined' || value === 'null') {
+    return fallback || '';
+  }
+  if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('/')) {
+    return value;
+  }
+  const mediaBase = (process.env.NEXT_PUBLIC_MEDIA_URL || '').replace(/\/$/, '');
+  if (mediaBase) {
+    return `${mediaBase}/${value.replace(/^\//, '')}`;
+  }
+  return value;
+}
 
 export function getTeamPhotoUrl(photo?: StrapiPhoto): string {
   const attrs = photo?.data?.attributes;
-  return attrs?.formats?.large?.url || attrs?.url || DEFAULT_TEAM_IMAGE;
+  return resolveMediaUrl(
+    attrs?.formats?.large?.url || attrs?.url,
+    DEFAULT_TEAM_IMAGE
+  );
+}
+
+export function getSliderPhotoUrl(photo?: StrapiPhoto): string {
+  return resolveMediaUrl(photo?.data?.attributes?.url, DEFAULT_HERO_IMAGE);
 }
