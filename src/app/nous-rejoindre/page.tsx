@@ -38,8 +38,8 @@ export default async function Pratiques() {
       >
         <div className="w-full grid grid-cols-1 md:flex md:flex-wrap gap-3 mt-3 items-center justify-center">
           <DownloadFile
-            title="Inscriptions 2025-2026"
-            text="Télécharger le formulaire d'inscription 2024-2025"
+            title="Inscriptions 2026-2027"
+            text="Télécharger le formulaire d'inscription 2026-2027"
             file="/docs/inscription.pdf"
           />
           <DownloadFile
