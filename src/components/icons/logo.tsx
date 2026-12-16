@@ -1,22 +1,7 @@
-'use client';
-import { useWindowSize } from 'react-use';
-import { memo, useEffect, useState } from 'react';
 import Image from 'next/image';
 import LogoImg from '../../assets/logo.png';
-import { isDesktop } from '@/helpers/utils';
 
-function Logo() {
-  const { width } = useWindowSize();
-  const [isDesktopValue, setIsDesktopValue] = useState<boolean>();
-  useEffect(() => {
-    if (isDesktop(width)) setIsDesktopValue(true);
-    else setIsDesktopValue(false);
-  }, [width]);
-
-  return isDesktopValue ? (
-    <Image src={LogoImg} alt="logo-charonne" height={150} width={150} />
-  ) : (
-    <Image src={LogoImg} alt="logo-charonne" height={85} width={85} />
-  );
+/** Logo officiel USD Charonne (ballon blanc) : à poser sur un fond sombre. */
+export default function Logo({ className = 'w-[120px] md:w-[180px]' }: { className?: string }) {
+  return <Image src={LogoImg} alt="USD Charonne" sizes="180px" className={`h-auto ${className}`} />;
 }
-export default memo(Logo);

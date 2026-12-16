@@ -31,7 +31,9 @@ export default function Footer() {
       <div className="bg-gray-0 py-8 md:py-10">
         <Container className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8 text-14">
           <div className="flex justify-center md:justify-start">
-            <Logo />
+            <div className="bg-dark-1 rounded-xl px-4 py-3 shadow-card self-start">
+              <Logo className="w-[130px] md:w-[150px]" />
+            </div>
           </div>
 
           <div className="text-center md:text-left">

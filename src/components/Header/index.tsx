@@ -17,24 +17,15 @@ const navLinks = [
   { href: '/boutique', label: 'Boutique' },
 ];
 
-// Le PNG du logo (2048×2048) contient beaucoup de marge transparente :
-// on n'affiche que la zone utile (x 243→1843, y 467→1508).
+// Logo officiel (ballon blanc), PNG déjà rogné au plus près.
 function HeaderLogo({ compact }: { compact: boolean }) {
   return (
     <span
-      className={`relative block overflow-hidden transition-[width] duration-300 ease-out ${
+      className={`relative block transition-[width] duration-300 ease-out ${
         compact ? 'w-[78px] md:w-[92px]' : 'w-[88px] md:w-[124px]'
       }`}
-      style={{ aspectRatio: '1600 / 1041' }}
     >
-      <Image
-        src={LogoImg}
-        alt="USD Charonne"
-        priority
-        sizes="160px"
-        className="absolute max-w-none"
-        style={{ width: '128%', height: 'auto', left: '-15.19%', top: '-44.86%' }}
-      />
+      <Image src={LogoImg} alt="USD Charonne" priority sizes="160px" className="w-full h-auto" />
     </span>
   );
 }
@@ -215,7 +206,7 @@ export default function Header() {
                 <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
-            <div className="flex flex-col h-full pt-24 px-6">
+            <div className="flex flex-col h-full pt-10 pb-5 px-6 overflow-y-auto">
               <div className="flex justify-center mb-6">
                 <Logo />
               </div>
