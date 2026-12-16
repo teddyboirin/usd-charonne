@@ -24,7 +24,7 @@ function findPrenationalTeams(allTeams: TeamEntry[]) {
 
 export default async function TeamsPreview() {
   const data = await fetcher('/equipes?populate=*', {
-    next: { revalidate: 120 },
+    next: { revalidate: 60 },
   });
 
   const allTeams: TeamEntry[] = data?.data || [];

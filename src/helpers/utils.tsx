@@ -4,7 +4,22 @@ type FetcherOptions = {
   body?: string;
 };
 
-export const fetcher = (url: string, options?) => fetch(`${process.env.NEXT_PUBLIC_BACKEND_API}${url}`, options)
+/** Tag de cache commun à toutes les données Strapi : /api/revalidate le vide d'un coup. */
+export const STRAPI_CACHE_TAG = 'strapi';
+
+/**
+ * Requête vers l'API Strapi. Par défaut, la réponse est gardée en cache 60 s au maximum
+ * et taguée « strapi » pour pouvoir être invalidée instantanément depuis le webhook Strapi.
+ */
+export const fetcher = (url: string, options?) =>
+  fetch(`${process.env.NEXT_PUBLIC_BACKEND_API}${url}`, {
+    ...options,
+    next: {
+      revalidate: 60,
+      ...options?.next,
+      tags: [STRAPI_CACHE_TAG, ...(options?.next?.tags || [])],
+    },
+  })
   .then((res) => {
     if (res.ok && res.status !== 204) return res.json();
     if (res.ok && res.status === 204) return null;

@@ -11,13 +11,13 @@ export default async function TeamItem({ params }) {
   const data = await fetcher(
     `/equipes?populate=*&filters[code][$eq]=${params.code}`,
     {
-      next: { revalidate: 120 },
+      next: { revalidate: 60 },
     }
   );
   const dataPlayer = await fetcher(
     `/joueurs?populate=*&filters[equipe][code][$eq]=${params.code}&sort[0]=id:desc`,
     {
-      next: { revalidate: 120 },
+      next: { revalidate: 60 },
     }
   );
 

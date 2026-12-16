@@ -8,7 +8,7 @@ import React from 'react';
 
 export default async function Galerie() {
   const galerieData = await fetcher('/galeries?populate=*', {
-    next: { revalidate: 120 },
+    next: { revalidate: 60 },
   });
 
   return (

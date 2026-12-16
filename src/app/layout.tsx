@@ -27,7 +27,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const dataPreheader = await fetcher('/annonces', {
-    next: { revalidate: 120 },
+    next: { revalidate: 60 },
   });
   const heads = headers();
 
