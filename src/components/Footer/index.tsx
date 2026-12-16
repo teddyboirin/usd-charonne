@@ -59,6 +59,11 @@ export default function Footer() {
                   Galerie
                 </Link>
               </li>
+              <li>
+                <Link href="/boutique" className="hover:text-red transition-colors">
+                  Boutique
+                </Link>
+              </li>
             </ul>
           </div>
 

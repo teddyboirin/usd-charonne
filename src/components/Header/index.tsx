@@ -2,8 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import Logo from '../icons/logo';
+import Image from 'next/image';
 import Link from 'next/link';
+import Logo from '../icons/logo';
+import LogoImg from '../../assets/logo.png';
 
 const navLinks = [
   { href: '/club', label: 'Le club' },
@@ -12,7 +14,30 @@ const navLinks = [
   { href: '/nos-pratiques', label: 'Pratiques' },
   { href: '/formations', label: 'Formation' },
   { href: '/ecole-de-basket', label: 'École' },
+  { href: '/boutique', label: 'Boutique' },
 ];
+
+// Le PNG du logo (2048×2048) contient beaucoup de marge transparente :
+// on n'affiche que la zone utile (x 243→1843, y 467→1508).
+function HeaderLogo({ compact }: { compact: boolean }) {
+  return (
+    <span
+      className={`relative block overflow-hidden transition-[width] duration-300 ease-out ${
+        compact ? 'w-[78px] md:w-[92px]' : 'w-[88px] md:w-[124px]'
+      }`}
+      style={{ aspectRatio: '1600 / 1041' }}
+    >
+      <Image
+        src={LogoImg}
+        alt="USD Charonne"
+        priority
+        sizes="160px"
+        className="absolute max-w-none"
+        style={{ width: '128%', height: 'auto', left: '-15.19%', top: '-44.86%' }}
+      />
+    </span>
+  );
+}
 
 function NavLink({
   href,
@@ -31,18 +56,21 @@ function NavLink({
   return (
     <Link
       href={href}
-      className={`relative font-display text-14 uppercase tracking-wider transition-colors duration-200 py-1 ${
+      aria-current={isActive ? 'page' : undefined}
+      className={`group relative whitespace-nowrap font-display font-medium text-13 xl:text-14 uppercase tracking-[0.1em] xl:tracking-[0.12em] transition-colors duration-200 py-1 ${
         isActive
-          ? 'text-red'
+          ? 'text-white'
           : solid
-            ? 'text-white/80 hover:text-white'
-            : 'text-white hover:text-red'
+            ? 'text-white/70 hover:text-white'
+            : 'text-white/90 hover:text-white'
       }`}
     >
       {label}
-      {isActive && (
-        <span className="absolute -bottom-1 left-0 w-full h-0.5 bg-red rounded-full" />
-      )}
+      <span
+        className={`absolute -bottom-0.25 left-0 h-[2px] w-full origin-left rounded-full bg-red transition-transform duration-300 ease-out ${
+          isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+        }`}
+      />
     </Link>
   );
 }
@@ -72,19 +100,19 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const leftLinks = navLinks.slice(0, 3);
-  const rightLinks = navLinks.slice(3);
+  const leftLinks = navLinks.slice(0, 4);
+  const rightLinks = navLinks.slice(4);
 
   return (
     <>
       <header
-        className={`fixed top-9 left-0 z-40 w-full transition-all duration-300 ${
-          solid ? 'header-scrolled py-3' : 'py-4 md:py-5 bg-transparent'
+        className={`fixed top-[40px] left-0 z-40 w-full transition-all duration-300 ${
+          solid ? 'header-scrolled py-1.5' : 'py-2 md:py-3 header-transparent'
         }`}
       >
         <div className="w-[90%] max-w-container mx-auto">
-          <nav className="hidden md:grid grid-cols-[1fr_auto_1fr] gap-6 items-center">
-            <ul className="flex items-center justify-end gap-6">
+          <nav className="hidden md:grid grid-cols-[1fr_auto_1fr] gap-4 xl:gap-8 items-center">
+            <ul className="flex items-center justify-end gap-3 xl:gap-6">
               {leftLinks.map((link) => (
                 <li key={link.href}>
                   <NavLink {...link} pathname={pathname} solid={solid} />
@@ -92,12 +120,16 @@ export default function Header() {
               ))}
             </ul>
 
-            <Link href="/" className="flex items-center justify-center">
-              <Logo />
+            <Link
+              href="/"
+              aria-label="Accueil USD Charonne"
+              className="flex items-center justify-center transition-transform duration-300 hover:scale-105"
+            >
+              <HeaderLogo compact={solid} />
             </Link>
 
-            <div className="flex items-center justify-start gap-6">
-              <ul className="flex items-center gap-6">
+            <div className="flex items-center justify-start gap-3 xl:gap-6">
+              <ul className="flex items-center gap-3 xl:gap-6">
                 {rightLinks.map((link) => (
                   <li key={link.href}>
                     <NavLink {...link} pathname={pathname} solid={solid} />
@@ -106,16 +138,29 @@ export default function Header() {
               </ul>
               <Link
                 href="/nous-rejoindre"
-                className="font-display text-13 uppercase tracking-wider bg-red hover:bg-blue text-white px-4 py-2 rounded-basic transition-all duration-200 whitespace-nowrap hover:shadow-glow"
+                className="group/cta ml-auto xl:ml-2 inline-flex items-center gap-1 h-[40px] pl-[18px] pr-[6px] rounded-full bg-red text-white font-display font-medium text-13 uppercase tracking-[0.12em] whitespace-nowrap shadow-[0_6px_20px_-6px_rgba(225,6,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-300 hover:shadow-glow hover:-translate-y-px active:translate-y-0"
               >
                 Rejoindre
+                <span className="flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/15 transition-colors duration-300 group-hover/cta:bg-white group-hover/cta:text-red">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.75}
+                    className="transition-transform duration-300 group-hover/cta:translate-x-[2px]"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
               </Link>
             </div>
           </nav>
 
           <div className="md:hidden flex items-center justify-between gap-3">
-            <Link href="/">
-              <Logo />
+            <Link href="/" aria-label="Accueil USD Charonne">
+              <HeaderLogo compact={solid} />
             </Link>
             <button
               type="button"
