@@ -7,6 +7,8 @@ export const TAILLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'] as const
 export type Taille = (typeof TAILLES)[number];
 
 export const IBAN = 'FR76 2823 3000 0116 8201 1149 546';
+export const BIC = 'REVOFRP2';
+export const TITULAIRE = 'Teddy Boirin';
 
 export type Produit = {
   id: number;

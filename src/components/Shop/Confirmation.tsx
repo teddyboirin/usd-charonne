@@ -1,29 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { IBAN, formatPrix, type CommandeConfirmee } from '@/helpers/shop';
-
-function CopyField({ label, value, big }: { label: string; value: string; big?: boolean }) {
-  const [copie, setCopie] = useState(false);
-  return (
-    <div className="flex items-center justify-between gap-2 bg-gray-0 rounded-basic px-2 py-1.5">
-      <div className="min-w-0">
-        <p className="text-12 uppercase tracking-wider text-gray-2">{label}</p>
-        <p className={`font-semibold text-dark-1 break-all ${big ? 'text-20 md:text-24 font-display' : 'text-16'}`}>{value}</p>
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          navigator.clipboard?.writeText(value.replace(/\s/g, label === 'IBAN' ? '' : ' '));
-          setCopie(true);
-          setTimeout(() => setCopie(false), 1500);
-        }}
-        className="shrink-0 text-13 font-semibold text-blue hover:text-red"
-      >
-        {copie ? 'Copié ✓' : 'Copier'}
-      </button>
-    </div>
-  );
-}
+import { formatPrix, type CommandeConfirmee } from '@/helpers/shop';
+import Rib, { CopyField } from './Rib';
 
 export default function Confirmation({ commande, onNouvelle }: { commande: CommandeConfirmee; onNouvelle: () => void }) {
   return (
@@ -46,7 +23,7 @@ export default function Confirmation({ commande, onNouvelle }: { commande: Comma
 
       <div className="flex flex-col gap-1">
         <CopyField label="Montant à virer" value={formatPrix(commande.total)} big />
-        <CopyField label="IBAN" value={IBAN} />
+        <Rib />
         <CopyField label="Libellé / référence du virement" value={commande.reference} />
       </div>
 

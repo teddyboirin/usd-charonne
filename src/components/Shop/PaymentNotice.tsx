@@ -1,4 +1,5 @@
 import { DATE_LIMITE_TEXTE } from '@/helpers/shop';
+import Rib from './Rib';
 
 type Point = { icone: string; titre: string; texte: React.ReactNode };
 
@@ -60,6 +61,8 @@ export default function PaymentNotice({ compact, collectif }: { compact?: boolea
             Le <strong>nom saisi doit être identique au nom du titulaire du compte</strong> qui fait le virement.
           </li>
         </ul>
+        <p className="font-semibold text-14 mt-2 mb-1">Coordonnées pour le virement</p>
+        <Rib />
       </div>
     );
   }
@@ -88,6 +91,13 @@ export default function PaymentNotice({ compact, collectif }: { compact?: boolea
           </li>
         ))}
       </ul>
+      <div className="px-3 md:px-4 pb-3 md:pb-4">
+        <p className="font-semibold text-14 text-dark-1 mb-1">🏦 Coordonnées pour le virement</p>
+        <Rib />
+        <p className="text-12 text-gray-2 mt-1">
+          Le montant exact et la référence à indiquer dans le libellé s’affichent à la fin de ta commande.
+        </p>
+      </div>
     </section>
   );
 }
