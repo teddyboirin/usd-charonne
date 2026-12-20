@@ -6,6 +6,16 @@ export const commandesOuvertes = (maintenant = new Date()) => maintenant <= DATE
 export const TAILLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'] as const;
 export type Taille = (typeof TAILLES)[number];
 
+/** Coloris disponibles (miroir de back/src/api/commande/controllers/commande.js). */
+export const COULEURS = {
+  noir: { label: 'Noir', hex: '#141414' },
+  gris: { label: 'Gris chiné', hex: '#c8c8c8' },
+  marine: { label: 'Marine', hex: '#1f2b4d' },
+} as const;
+export type Couleur = keyof typeof COULEURS;
+export const LISTE_COULEURS = Object.keys(COULEURS) as Couleur[];
+export const libelleCouleur = (c?: string | null) => (c && COULEURS[c as Couleur]?.label) || c || '';
+
 export const IBAN = 'FR76 2823 3000 0116 8201 1149 546';
 export const BIC = 'REVOFRP2';
 export const TITULAIRE = 'Teddy Boirin';
@@ -20,6 +30,10 @@ export type Produit = {
   photos: string[];
   /** Objectifs collectifs auxquels ce produit contribue (un pack en a deux). */
   objectifs: Objectif[];
+  /** Coloris au choix (vide = un seul coloris, pas de choix). */
+  couleurs: Couleur[];
+  /** Photos propres à chaque coloris. */
+  photosParCouleur: Partial<Record<Couleur, string[]>>;
 };
 
 /** Minimum de pièces à atteindre, tous clients confondus, avant de lancer la production. */
@@ -37,6 +51,7 @@ export type LignePanier = {
   prix: number;
   photo: string | null;
   taille: Taille;
+  couleur?: Couleur;
   quantite: number;
 };
 
@@ -49,6 +64,7 @@ export type CommandeConfirmee = {
   articles: {
     nom: string;
     taille: string;
+    couleur?: string;
     quantite: number;
     prixUnitaire: number;
     sousTotal: number;
@@ -71,12 +87,29 @@ export const formatPrix = (n: number) =>
  *  Pour les packs : le visuel du pack, puis chaque pièce séparément. */
 const B = '/assets/boutique';
 const VISUELS: Record<string, string[]> = {
-  'jogging + veste zip': [`${B}/jogging-veste-zip.webp`, `${B}/veste-zip.webp`, `${B}/jogging.webp`],
-  'jogging + sweat': [`${B}/jogging-hoodie.webp`, `${B}/hoodie.webp`, `${B}/jogging.webp`],
-  sweat: [`${B}/hoodie.webp`],
-  'veste zip': [`${B}/veste-zip.webp`],
+  'jogging + veste zip': [`${B}/couleurs/veste-zip-noir.webp`, `${B}/couleurs/jogging-noir.webp`],
+  'jogging + sweat': [`${B}/couleurs/hoodie-noir.webp`, `${B}/couleurs/jogging-noir.webp`],
+  sweat: [`${B}/couleurs/hoodie-noir.webp`],
+  'veste zip': [`${B}/couleurs/veste-zip-noir.webp`],
   "sweatshirt d'entrainement": [1, 2, 3, 4].map((i) => `${B}/sweatshirt-${i}.webp`),
-  jogging: [`${B}/jogging.webp`],
+  jogging: [`${B}/couleurs/jogging-noir.webp`],
+};
+
+/** Visuels par coloris (vestes zip, hoodies, joggings et packs).
+ *  Pour un pack, chaque pièce est montrée séparément dans le coloris choisi. */
+const C = `${B}/couleurs`;
+const details = (c: Couleur, haut?: boolean) => [
+  ...(c === 'marine' && haut ? [`${C}/poitrine-marine.webp`] : []),
+  ...(c !== 'noir' ? [`${C}/broderie-${c}.webp`] : []),
+];
+const parCouleur = (f: (c: Couleur) => string[]) =>
+  Object.fromEntries(LISTE_COULEURS.map((c) => [c, f(c)])) as Record<Couleur, string[]>;
+const VISUELS_COULEUR: Record<string, Record<Couleur, string[]>> = {
+  'jogging + veste zip': parCouleur((c) => [`${C}/veste-zip-${c}.webp`, `${C}/jogging-${c}.webp`, ...details(c, true)]),
+  'jogging + sweat': parCouleur((c) => [`${C}/hoodie-${c}.webp`, `${C}/jogging-${c}.webp`, ...details(c, true)]),
+  sweat: parCouleur((c) => [`${C}/hoodie-${c}.webp`, ...details(c, true)]),
+  'veste zip': parCouleur((c) => [`${C}/veste-zip-${c}.webp`, ...details(c, true)]),
+  jogging: parCouleur((c) => [`${C}/jogging-${c}.webp`, ...details(c)]),
 };
 
 /** Nom normalisé : minuscules, sans accents, apostrophes et espaces uniformisés. */
@@ -90,6 +123,18 @@ const normaliser = (nom: string) =>
     .toLowerCase();
 
 export const visuelsParDefaut = (nom: string): string[] => VISUELS[normaliser(nom)] || [];
+
+/** Coloris et photos par coloris d'un produit (d'après son nom). */
+export const variantesParDefaut = (nom: string): Pick<Produit, 'couleurs' | 'photosParCouleur'> => {
+  const photosParCouleur = VISUELS_COULEUR[normaliser(nom)];
+  return photosParCouleur
+    ? { couleurs: LISTE_COULEURS, photosParCouleur }
+    : { couleurs: [], photosParCouleur: {} };
+};
+
+/** Photos à afficher pour un coloris donné (ou les photos générales). */
+export const photosDe = (p: Pick<Produit, 'photos' | 'photosParCouleur'>, couleur?: Couleur | null) =>
+  (couleur && p.photosParCouleur[couleur]) || p.photos;
 
 /** Objectifs de secours (miroir de back/src/index.js), compteurs à 0. */
 const OBJ = {
@@ -118,5 +163,5 @@ export const CATALOGUE_PAR_DEFAUT: Produit[] = [
   { id: 6, nom: 'Jogging', prix: 40 },
 ].map((p) => {
   const photos = visuelsParDefaut(p.nom);
-  return { ...p, photo: photos[0] || null, photos, objectifs: OBJECTIFS_PAR_DEFAUT(p.nom) };
+  return { ...p, photo: photos[0] || null, photos, objectifs: OBJECTIFS_PAR_DEFAUT(p.nom), ...variantesParDefaut(p.nom) };
 });

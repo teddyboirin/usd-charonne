@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { STATUTS, formatPrix, type Statut } from '@/helpers/shop';
+import { STATUTS, formatPrix, libelleCouleur, type Statut } from '@/helpers/shop';
 
 type Compteur = { id: number; nom: string; minimum: number; quantite: number; produits: number[] };
-type Article = { produitId: number; nom: string; taille: string; quantite: number; prixUnitaire: number; sousTotal: number };
+type Article = { produitId: number; nom: string; taille: string; couleur?: string; quantite: number; prixUnitaire: number; sousTotal: number };
 type Commande = {
   id: number;
   reference: string;
@@ -32,7 +32,7 @@ const dateFr = (d: string) =>
 function exporterCsv(commandes: Commande[]) {
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lignes = [
-    ['Référence', 'Date', 'Nom', 'Prénom', 'Email', 'Enfants', 'Article', 'Taille', 'Quantité', 'Prix unitaire', 'Total commande', 'Statut'],
+    ['Référence', 'Date', 'Nom', 'Prénom', 'Email', 'Enfants', 'Article', 'Couleur', 'Taille', 'Quantité', 'Prix unitaire', 'Total commande', 'Statut'],
   ];
   commandes.forEach((c) =>
     c.articles.forEach((a) =>
@@ -44,6 +44,7 @@ function exporterCsv(commandes: Commande[]) {
         c.email,
         (c.enfants || []).join(', '),
         a.nom,
+        libelleCouleur(a.couleur),
         a.taille,
         String(a.quantite),
         String(a.prixUnitaire),
@@ -148,7 +149,8 @@ function CarteCommande({ c, onMaj }: { c: Commande; onMaj: (id: number, data: Pa
               {c.articles.map((a, i) => (
                 <li key={i} className="px-2 py-1 flex justify-between gap-2">
                   <span>
-                    {a.quantite} × {a.nom} <strong>({a.taille})</strong>
+                    {a.quantite} × {a.nom}{' '}
+                    <strong>({[libelleCouleur(a.couleur), a.taille].filter(Boolean).join(', ')})</strong>
                   </span>
                   <span>{formatPrix(a.sousTotal)}</span>
                 </li>

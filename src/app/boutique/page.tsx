@@ -2,7 +2,7 @@ import BasicHead from '@/components/BasicHead';
 import Shop from '@/components/Shop';
 import { fetcher, resolveMediaUrl } from '@/helpers/utils';
 import { strapiBoutique } from '@/helpers/shopServer';
-import { CATALOGUE_PAR_DEFAUT, visuelsParDefaut, type Objectif, type Produit } from '@/helpers/shop';
+import { CATALOGUE_PAR_DEFAUT, variantesParDefaut, visuelsParDefaut, type Objectif, type Produit } from '@/helpers/shop';
 
 export const metadata = {
   title: 'Boutique | USD Charonne',
@@ -46,6 +46,7 @@ export default async function Boutique() {
       photo: photos[0] || null,
       photos,
       objectifs: objectifsDe(item.id),
+      ...variantesParDefaut(item.attributes.nom),
     };
   });
   const produits = depuisStrapi.length ? depuisStrapi : CATALOGUE_PAR_DEFAUT;

@@ -1,5 +1,5 @@
 'use client';
-import { formatPrix, type CommandeConfirmee } from '@/helpers/shop';
+import { formatPrix, libelleCouleur, type CommandeConfirmee } from '@/helpers/shop';
 import Rib, { CopyField } from './Rib';
 
 export default function Confirmation({ commande, onNouvelle }: { commande: CommandeConfirmee; onNouvelle: () => void }) {
@@ -48,7 +48,8 @@ export default function Confirmation({ commande, onNouvelle }: { commande: Comma
           {commande.articles.map((a, i) => (
             <li key={i} className="py-1 flex justify-between gap-2">
               <span>
-                {a.quantite} × {a.nom} — taille {a.taille}
+                {a.quantite} × {a.nom}
+                {a.couleur && ` ${libelleCouleur(a.couleur)}`} — taille {a.taille}
               </span>
               <span className="font-semibold">{formatPrix(a.sousTotal)}</span>
             </li>

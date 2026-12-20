@@ -41,7 +41,7 @@ export default function CheckoutForm({ lignes, precommande, onRetour, onSuccess 
           prenom,
           email,
           enfants: enfants.map((x) => x.trim()).filter(Boolean),
-          articles: lignes.map((l) => ({ produitId: l.produitId, taille: l.taille, quantite: l.quantite })),
+          articles: lignes.map((l) => ({ produitId: l.produitId, taille: l.taille, couleur: l.couleur, quantite: l.quantite })),
         }),
       });
       const json = await res.json();

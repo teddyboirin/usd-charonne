@@ -1,6 +1,16 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { commandesOuvertes, DATE_LIMITE_TEXTE, enPrecommande, formatPrix, type CommandeConfirmee, type Produit } from '@/helpers/shop';
+import {
+  commandesOuvertes,
+  DATE_LIMITE_TEXTE,
+  enPrecommande,
+  formatPrix,
+  photosDe,
+  type CommandeConfirmee,
+  type Couleur,
+  type Produit,
+  type Taille,
+} from '@/helpers/shop';
 import { useCart } from './useCart';
 import ProductCard from './ProductCard';
 import Cart from './Cart';
@@ -26,6 +36,14 @@ export default function Shop({ produits }: { produits: Produit[] }) {
   useEffect(() => {
     if (pret) synchroniser(produits);
   }, [pret, produits, synchroniser]);
+
+  const couleursDe = (id: number) => produits.find((p) => p.id === id)?.couleurs || [];
+  const changerVariante = (key: string, v: { taille?: Taille; couleur?: Couleur }) => {
+    const ligne = cart.lignes.find((l) => l.key === key);
+    const produit = produits.find((p) => p.id === ligne?.produitId);
+    const photo = v.couleur && produit ? photosDe(produit, v.couleur)[0] || produit.photo : undefined;
+    cart.changerVariante(key, { ...v, photo });
+  };
 
   const aller = (e: Etape) => {
     setEtape(e);
@@ -97,7 +115,8 @@ export default function Shop({ produits }: { produits: Produit[] }) {
                     lignes={cart.lignes}
                     total={cart.total}
                     onQuantite={cart.changerQuantite}
-                    onTaille={cart.changerTaille}
+                    onVariante={changerVariante}
+                    couleursDe={couleursDe}
                     onCommander={() => aller('infos')}
                   />
                 </aside>
@@ -140,7 +159,7 @@ export default function Shop({ produits }: { produits: Produit[] }) {
                 lignes={cart.lignes}
                 total={cart.total}
                 onQuantite={cart.changerQuantite}
-                onTaille={cart.changerTaille}
+                onVariante={changerVariante}
               />
             </aside>
           </div>

@@ -1,17 +1,19 @@
 'use client';
-import { TAILLES, formatPrix, type LignePanier, type Taille } from '@/helpers/shop';
+import { COULEURS, TAILLES, formatPrix, libelleCouleur, type Couleur, type LignePanier, type Taille } from '@/helpers/shop';
 import ProductVisual from './ProductVisual';
 
 type Props = {
   lignes: LignePanier[];
   total: number;
   onQuantite: (key: string, q: number) => void;
-  onTaille: (key: string, t: Taille) => void;
+  onVariante: (key: string, v: { taille?: Taille; couleur?: Couleur }) => void;
+  /** Coloris proposés par produit (absent ou vide = pas de choix). */
+  couleursDe?: (produitId: number) => Couleur[];
   onCommander?: () => void;
   readOnly?: boolean;
 };
 
-export default function Cart({ lignes, total, onQuantite, onTaille, onCommander, readOnly }: Props) {
+export default function Cart({ lignes, total, onQuantite, onVariante, couleursDe, onCommander, readOnly }: Props) {
   return (
     <div className="bg-white rounded-xl shadow-card p-3 md:p-4">
       <h2 className="font-display uppercase tracking-wide text-24 text-dark-1 mb-2">
@@ -35,17 +37,36 @@ export default function Cart({ lignes, total, onQuantite, onTaille, onCommander,
                 <p className="text-14 font-semibold text-dark-1 truncate">{l.nom}</p>
                 {readOnly ? (
                   <p className="text-13 text-gray-2">
-                    Taille {l.taille} · Qté {l.quantite}
+                    {l.couleur && <>{libelleCouleur(l.couleur)} · </>}Taille {l.taille} · Qté {l.quantite}
                   </p>
                 ) : (
-                  <div className="flex items-center gap-1 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                    {l.couleur && (couleursDe?.(l.produitId).length || 0) > 0 && (
+                      <>
+                        <label className="sr-only" htmlFor={`couleur-${l.key}`}>
+                          Couleur
+                        </label>
+                        <select
+                          id={`couleur-${l.key}`}
+                          value={l.couleur}
+                          onChange={(e) => onVariante(l.key, { couleur: e.target.value as Couleur })}
+                          className="text-13 border border-gray-3 rounded-basic px-1 py-0.25 bg-white"
+                        >
+                          {couleursDe!(l.produitId).map((c) => (
+                            <option key={c} value={c}>
+                              {COULEURS[c].label}
+                            </option>
+                          ))}
+                        </select>
+                      </>
+                    )}
                     <label className="sr-only" htmlFor={`taille-${l.key}`}>
                       Taille
                     </label>
                     <select
                       id={`taille-${l.key}`}
                       value={l.taille}
-                      onChange={(e) => onTaille(l.key, e.target.value as Taille)}
+                      onChange={(e) => onVariante(l.key, { taille: e.target.value as Taille })}
                       className="text-13 border border-gray-3 rounded-basic px-1 py-0.25 bg-white"
                     >
                       {TAILLES.map((t) => (
